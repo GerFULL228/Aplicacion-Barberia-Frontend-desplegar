@@ -42,6 +42,99 @@
     REPORTES DISPONIBLES
   </p>
 
+<!-- ══════════════════════════════════════════════════════════════════
+     CORTES MÁS SOLICITADOS
+═══════════════════════════════════════════════════════════════════ -->
+<div class="flex flex-col gap-4">
+
+  <div class="flex items-center justify-between pb-1.5 border-b border-ui-borderSoft">
+    <div>
+      <p class="text-[0.68rem] font-bold tracking-[0.12em] uppercase
+                text-text-muted m-0">
+        CORTES MÁS SOLICITADOS
+      </p>
+      <p class="text-[0.78rem] text-text-secondary mt-1 mb-0">
+        Ranking de los servicios más populares de la barbería
+      </p>
+    </div>
+
+    <span class="text-[0.7rem] font-semibold text-(--color-brand-gold)
+                 bg-brand-dark border border-brand-gold-soft
+                 px-3 py-1.5 rounded-lg">
+      TOP 5
+    </span>
+  </div>
+
+  <div class="bg-ui-card border border-ui-borderSoft rounded-2xl p-5">
+
+    <!-- Cargando -->
+    <div *ngIf="cargandoServicios"
+         class="flex flex-col items-center gap-3 py-8 text-text-muted text-[0.85rem]">
+      <span class="w-7 h-7 rounded-full border-[3px] border-transparent
+                   border-t-(--color-brand-gold) animate-spin inline-block"></span>
+      <span>Cargando servicios...</span>
+    </div>
+
+    <!-- Sin resultados -->
+    <div *ngIf="!cargandoServicios && serviciosMasSolicitados.length === 0"
+         class="text-center py-8 text-text-muted text-[0.85rem]">
+      <i class="pi pi-info-circle mr-2"></i>
+      No hay servicios registrados para mostrar
+    </div>
+
+    <!-- Ranking -->
+    <div *ngIf="!cargandoServicios && serviciosMasSolicitados.length > 0"
+         class="flex flex-col gap-5">
+
+      <div *ngFor="let servicio of serviciosMasSolicitados; let i = index"
+           class="flex flex-col gap-2">
+
+        <div class="flex items-center justify-between gap-3">
+
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 shrink-0 rounded-xl
+                        flex items-center justify-center
+                        bg-brand-dark border border-brand-gold-soft
+                        text-(--color-brand-gold) font-bold text-sm">
+              {{ i + 1 }}
+            </div>
+
+            <div class="min-w-0">
+              <p class="text-[0.85rem] font-semibold
+                        text-(--color-text-primary) m-0 truncate">
+                {{ servicio.servicio }}
+              </p>
+              <p class="text-[0.7rem] text-text-muted mt-0.5 mb-0">
+                Servicios solicitados
+              </p>
+            </div>
+          </div>
+
+          <span class="text-[0.9rem] font-bold
+                       text-(--color-brand-gold) shrink-0">
+            {{ servicio.cantidad }}
+          </span>
+
+        </div>
+
+        <!-- Barra de progreso relativa al servicio más solicitado -->
+        <div class="w-full h-2 rounded-full bg-ui-elevated overflow-hidden">
+          <div class="h-full rounded-full bg-(--color-brand-gold)
+                      transition-all duration-500"
+               [style.width.%]="
+                 (servicio.cantidad / serviciosMasSolicitados[0].cantidad) * 100
+               ">
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
   <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3">
     <div *ngFor="let r of reportes"
          class="bg-ui-card border border-ui-borderSoft

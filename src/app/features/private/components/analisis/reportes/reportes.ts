@@ -7,6 +7,8 @@ import { FilaSemanal, ReporteItem, EstadoReserva, MetodoPago, ReporteFiltro } fr
 import { FILTROS_REPORTE } from '@/app/core/config/filtros.config';
 import { FilterField } from '@/app/core/models/common/filtro.model';
 import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.component';
+import { ServicioMasSolicitado } from './model';
+import { ReservaService } from './reservaService';
 
 @Component({
   selector: 'app-reportes',
@@ -14,10 +16,17 @@ import { FiltrosComponent } from '@/app/shared/components/filtros/filtros.compon
   imports: [CommonModule, FormsModule, DecimalPipe, FiltrosComponent],
   templateUrl: './reportes.html',
 })
+
+
+
+
 export class ReportesComponent implements OnInit, OnDestroy {
 
   private reporteSvc = inject(ReporteService);
+  private reservaService = inject(ReservaService);
   private destroy$   = new Subject<void>();
+  serviciosMasSolicitados: ServicioMasSolicitado[] = [];
+cargandoServicios = false;
 
   filtro: ReporteFiltro = { desde: '', hasta: '' };
 
@@ -43,7 +52,8 @@ export class ReportesComponent implements OnInit, OnDestroy {
     { icon: 'users',    titulo: 'Clientes',              descripcion: 'Base de datos y estadísticas de clientes', tipo: 'clientes' },
     { icon: 'wrench',   titulo: 'Actividad de barberos', descripcion: 'Rendimiento y métricas del equipo',        tipo: 'barberos' },
   ];
-
+   
+  
   ngOnInit(): void {
     const hoy   = new Date();
     const hace7 = new Date();
@@ -53,6 +63,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
     this.cargarDatos();
     this.cargarBarberos();
     this.cargarServicios();
+     this.cargarServiciosMasSolicitados();
   }
 
   ngOnDestroy(): void {
@@ -182,5 +193,23 @@ onLimpiar(): void {
     hasta: hoy.toISOString().split('T')[0]
   };
   this.cargarDatos();
+}
+
+cargarServiciosMasSolicitados(): void {
+  this.cargandoServicios = true;
+
+  this.reservaService.findServiciosMasSolicitados().subscribe({
+    next: (data) => {
+      console.log('Respuesta servicios:', data);
+      console.log('¿Es array?:', Array.isArray(data));
+
+      this.serviciosMasSolicitados = data;
+      this.cargandoServicios = false;
+    },
+    error: (error) => {
+      console.error('Error al obtener servicios:', error);
+      this.cargandoServicios = false;
+    }
+  });
 }
 }
